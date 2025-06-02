@@ -7,10 +7,13 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +30,7 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -58,6 +62,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
     private double maxMatWeight;
 
     private List<MasterWeightModel> weightList = new ArrayList<>();
+    private boolean overrideConfirmed = false; // default false
 
 
 
@@ -261,17 +266,6 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                 }
 
                 try {
-//                    double actualWeight = Double.parseDouble(weightText);
-//                    boolean outOfRange = false;
-//
-//                    if (currentBoxWeight > 0) {
-//                        double tolerance = currentBoxWeight * 0.05;
-//                        double lowerBound = currentBoxWeight - tolerance;
-//                        double upperBound = currentBoxWeight + tolerance;
-//
-//                        outOfRange = actualWeight < lowerBound || actualWeight > upperBound;
-//                    }
-
                     updateModelAndUI(currentBoxIndex, boxCodeText, weightText, v);
 
                     if (allBoxesCompleted()) {
@@ -350,6 +344,9 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             new AlertDialog.Builder(this)
                     .setTitle("Total Weight Warning")
                     .setMessage(message)
+                    .setPositiveButton("Override", (dialog, which) -> {
+                        showSupervisorPasswordDialog(); // Show password prompt
+                    })
                     .setPositiveButton("OK", null)
                     .show();
         } else {
@@ -358,6 +355,73 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         }
     }
 
+    private boolean validateSupervisorPassword(String password) {
+        File file = new File(getExternalFilesDir(null), "README.csv");
+        if (file.exists()) {
+            try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+                reader.readLine(); // skip header
+                String storedPassword = reader.readLine();
+                return password.equals(storedPassword);
+            } catch (IOException e) {
+                e.printStackTrace();
+                Toast.makeText(this, "Error reading password file", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        } else {
+            Toast.makeText(this, "Password file not found", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+    }
+
+
+    @SuppressLint("SetTextI18n")
+    private void showSupervisorPasswordDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Request Supervisor Password");
+
+        // Layout for the dialog
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 40, 50, 10);
+
+        // Password input
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint("Enter supervisor password");
+        layout.addView(input);
+
+        // Show/Hide checkbox
+        CheckBox checkBox = new CheckBox(this);
+        checkBox.setText("Show Password");
+        layout.addView(checkBox);
+
+        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            } else {
+                input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            }
+            input.setSelection(input.getText().length()); // keep cursor at end
+        });
+
+        builder.setView(layout);
+
+        builder.setPositiveButton("Confirm", (dialog, which) -> {
+            String enteredPassword = input.getText().toString().trim();
+            if (validateSupervisorPassword(enteredPassword)) {
+                overrideConfirmed = true;
+                showTrackCompletedDialog(); // Password correct
+            } else {
+                Toast.makeText(this, "Incorrect supervisor password", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, which) -> {
+            overrideConfirmed = false;
+        });
+
+        builder.show();
+    }
 
     /** Updated Helper method to update model and UI */
     private void updateModelAndUI(int currentBoxIndex, String boxCodeText, String weightText, View v) {
@@ -434,32 +498,6 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         }
     }
 
-//    private void resetActivity() {
-//        for (MasterWeightModel model : masterWeightModelList) {
-//            model.setBox_code(null);
-//            model.setDes(null);
-//            model.setBoxWeight(null);
-//            model.setBoxWeightUnit(null);
-//            model.setStatus("0");
-//            model.setOutOfRange(false);
-//        }
-//        boxListAdapter.notifyDataSetChanged();
-//        _Box_No.setText("1");
-//        _Box_Code.setText("");
-//        _Weight_G.setText("");
-//        _Weight_KG.setText("");
-//        _lblDes.setText("");
-//
-//        _Box_Code.requestFocus();
-//
-//        isEditing = false;
-//        editingBoxIndex = -1;
-//
-//        // Clear log file on reset
-//        rewriteLogFile();
-//    }
-
-
     private boolean allBoxesCompleted() {
         for (MasterWeightModel model : masterWeightModelList) {
             if (!"2".equals(model.getStatus())) {
@@ -492,21 +530,6 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         return false;
     }
 
-    private void TagToLogFile() {
-        StringBuilder data = new StringBuilder();
-        data.append(getTimeStamp());
-        data.append(",").append(Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME));
-        data.append(",").append(_lblUser.getText().toString());
-        data.append(",").append(_Track_data);
-        data.append(",").append(_Box_No.getText().toString());
-        data.append(",").append(_Box_Code.getText().toString());
-        data.append(",").append(_lblDes.getText().toString());
-        data.append(",").append(_Weight_G.getText().toString());
-        data.append(",").append(_Weight_KG.getText().toString());
-        writeToLogFile(data + "\n");
-
-    }
-
     private void appendTrackToLogFile() {
         File file = new File(getExternalFilesDir(null), LOG_FILE);
         boolean fileExists = file.exists();
@@ -516,12 +539,12 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
 
             // Write header only if file does not exist yet
             if (!fileExists) {
-                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightG,WeightKG\n");
+                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightKG,Remark\n");
             }
 
             for (MasterWeightModel model : masterWeightModelList) {
                 if ("2".equals(model.getStatus())) {
-                    String line = String.format(Locale.US, "%s,%s,%s,%s,%s,%s,%s,%s,%s\n",
+                    String line = String.format(Locale.US, "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",
                             getTimeStamp(),
                             Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME),
                             _user_data,
@@ -530,7 +553,8 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                             model.getBox_code(),
                             model.getDes(),
                             "G".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "",
-                            "KG".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "");
+                            "KG".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "",
+                            overrideConfirmed ? "Override" : "");
                     bufferedWriter.write(line);
                 }
             }
@@ -538,60 +562,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
-
-
-
-
-//    private void rewriteLogFile() {
-//        File file = new File(getExternalFilesDir(null), LOG_FILE);
-//        try (BufferedWriter bufferedWriter = new BufferedWriter(
-//                new OutputStreamWriter(new FileOutputStream(file, false), StandardCharsets.UTF_8))) {
-//
-//            // Write header first
-//            bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightG,WeightKG\n");
-//
-//            // Write each completed box entry
-//            for (MasterWeightModel model : masterWeightModelList) {
-//                if ("2".equals(model.getStatus())) {
-//                    String[] dateTime = getTimeStamp().split(",");
-//                    String date = dateTime[0];
-//                    String time = dateTime[1];
-//                    String deviceName = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
-//
-//                    String weightG = "G".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "";
-//                    String weightKG = "KG".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "";
-//
-//                    String line = String.format(Locale.US, "%s,%s,%s,%s,%s,%d,%s,%s,%s,%s\n",
-//                            date, time, deviceName, _user_data, _Track_data,
-//                            model.getBoxNo(), model.getBox_code(), model.getDes(),
-//                            weightG, weightKG);
-//
-//                    bufferedWriter.write(line);
-//                }
-//            }
-//            bufferedWriter.flush();
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            Toast.makeText(this, "Error rewriting log file", Toast.LENGTH_SHORT).show();
-//        }
-//    }
-
-    private void writeToLogFile(String data) {
-        File file = new File(getExternalFilesDir(null), LOG_FILE);
-        try {
-            BufferedWriter bufferedWriter = new BufferedWriter(
-                    new OutputStreamWriter(
-                            new FileOutputStream(file, true),
-                            StandardCharsets.UTF_8)
-            );
-            bufferedWriter.write(data);
-            bufferedWriter.flush();
-            bufferedWriter.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        overrideConfirmed = false;
     }
 
     private void IniLogFile() {
@@ -607,34 +578,6 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             }
         }
     }
-    public void NextBox(View view) {
-        int next_box_no = Integer.parseInt(_Box_No.getText().toString()) + 1;
-        String set_next_box_no = String.valueOf(next_box_no);
-        _Box_No.setText(String.valueOf(next_box_no));
-        _Box_Code.setText("");
-        _Weight_G.setText("");
-        _Weight_KG.setText("");
-        _Box_Code.requestFocus();
-
-    }
-
-    public void SaveBox(View view) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setMessage("Finished This Track")
-                .setPositiveButton("OK", (dialog, which) -> {
-                    Intent intent = new Intent(WeightScanActivity.this, WeightActivity.class);
-                    intent.putExtra("USER", _user_data);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(intent);
-                    finish();
-//                    Intent intent = new Intent();
-//                    setResult(RESULT_OK, intent);
-//                    finish();
-                }).setCancelable(false)
-                .show();
-
-    }
-
 
     private void notifyOK() throws InterruptedException {
         _notification.startLed(Notification.Led.GREEN, 50, 50, 3);
