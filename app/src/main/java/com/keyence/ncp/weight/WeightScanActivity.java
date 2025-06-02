@@ -79,6 +79,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        masterWeightModelList = new ArrayList<>();
         setContentView(R.layout.activity_weight_scan);
 
         Intent intent = getIntent();
@@ -347,7 +348,14 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                     .setPositiveButton("Override", (dialog, which) -> {
                         showSupervisorPasswordDialog(); // Show password prompt
                     })
-                    .setPositiveButton("OK", null)
+                    .setNegativeButton("Edit", (dialog, which) -> {
+                        _Box_No.setText(String.valueOf(_no_box));
+                        _Box_Code.setText("");
+                        _Weight_G.setText("");
+                        _Weight_KG.setText("");
+                        _lblDes.setText("");
+                        _Box_Code.requestFocus();
+                    })
                     .show();
         } else {
 
@@ -356,10 +364,9 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
     }
 
     private boolean validateSupervisorPassword(String password) {
-        File file = new File(getExternalFilesDir(null), "README.csv");
+        File file = new File(getExternalFilesDir(null), "README.txt");
         if (file.exists()) {
             try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-                reader.readLine(); // skip header
                 String storedPassword = reader.readLine();
                 return password.equals(storedPassword);
             } catch (IOException e) {
@@ -410,6 +417,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             String enteredPassword = input.getText().toString().trim();
             if (validateSupervisorPassword(enteredPassword)) {
                 overrideConfirmed = true;
+                appendTrackToLogFile();
                 showTrackCompletedDialog(); // Password correct
             } else {
                 Toast.makeText(this, "Incorrect supervisor password", Toast.LENGTH_SHORT).show();
@@ -539,7 +547,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
 
             // Write header only if file does not exist yet
             if (!fileExists) {
-                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightKG,Remark\n");
+                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,weightG,WeightKG,Remark\n");
             }
 
             for (MasterWeightModel model : masterWeightModelList) {
