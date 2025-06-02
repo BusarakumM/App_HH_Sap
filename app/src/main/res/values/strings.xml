@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">NCP</string>
+    <string name="mat">Material</string>
+    <string name="des">Description</string>
+    <string name="unit">Unit</string>
+    <string name="number_of_box">Number of Box</string>
+</resources>
