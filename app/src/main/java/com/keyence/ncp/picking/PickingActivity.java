@@ -111,7 +111,7 @@ public class PickingActivity  extends AppCompatActivity implements View.OnKeyLis
 //                startActivityForResult(intent,2);
                 startActivity(intent); // Starts the activity (PickingScanActivity).
                 return true; // Returns true to indicate the key event was handled.
-            // Checks if _resultView is visible and shows "NG" (meaning an error or invalid input).
+                // Checks if _resultView is visible and shows "NG" (meaning an error or invalid input).
             } else if (_resultView.getVisibility() == View.VISIBLE && _resultView.getText().toString().equals("NG")) {
 
                 _resultView.setText(""); // Clears _resultView
@@ -266,7 +266,7 @@ public class PickingActivity  extends AppCompatActivity implements View.OnKeyLis
                             // If the total scan matches the required quantity, update with status "2" (complete).
                             if (new_scan.equals(returnList.get(0).getQty())){
                                 returnList = pickingDB.updateScanQty(data1, data2,data3,data4,new_scan,"2");
-                            // Otherwise, update with status "1" (partial)
+                                // Otherwise, update with status "1" (partial)
                             }else {
                                 returnList = pickingDB.updateScanQty(data1, data2,data3,data4,new_scan,"1");
                             }
@@ -276,7 +276,7 @@ public class PickingActivity  extends AppCompatActivity implements View.OnKeyLis
 
                 }
                 bufferedReader.close(); // Closes the file reader
-            // Catches and prints any exceptions during file read and processing
+                // Catches and prints any exceptions during file read and processing
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -323,7 +323,7 @@ public class PickingActivity  extends AppCompatActivity implements View.OnKeyLis
             // If the entire file is read without finding a match.
             bufferedReader.close(); // the reader is closed
             return false; // false is returned (no duplicate found)
-        // Catches any error that occurs while opening or reading the file.
+            // Catches any error that occurs while opening or reading the file.
         } catch (Exception e) {
             e.printStackTrace(); // Prints the error stack trace
             return false; // returns false.

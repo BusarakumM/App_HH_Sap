@@ -262,42 +262,101 @@ public class PickingDB extends SQLiteOpenHelper {
         db.close();
         return  returnList;
     }
-    public List<PickingModel> updateScanQty(String Input_Track,String Input_Order,String Input_Channel,String Input_Mat,String Input_Scan,String Input_Status) {
-        List<PickingModel> returnList = new ArrayList<>();
-        String queryString = "UPDATE " + PICKING_TABLE +
-                " SET " + COLUMN_SCAN + " = '" + Input_Scan + "' ," +
-                COLUMN_STATUS + " = '" + Input_Status + "'" +
-                " WHERE " + COLUMN_TRACK + " = '" + Input_Track + "' " +
-                "AND " + COLUMN_ORDER + " ='" + Input_Order + "' " +
-                "AND " + COLUMN_CHANNEL + " ='" + Input_Channel + "'" +
-                "AND " + COLUMN_MAT + " ='" + Input_Mat + "'";
+    public List<PickingModel> updateScanQty(String Input_Track, String Input_Order, String Input_Channel, String Input_Mat, String Input_Scan, String Input_Status) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        // Find the first row with this mat that is not yet complete
+        String selectQuery = "SELECT ROWID FROM " + PICKING_TABLE +
+                " WHERE " + COLUMN_TRACK + " = ?" +
+                " AND " + COLUMN_ORDER + " = ?" +
+                " AND " + COLUMN_CHANNEL + " = ?" +
+                " AND " + COLUMN_MAT + " = ?" +
+                " AND " + COLUMN_STATUS + " != '2' " +
+                " ORDER BY ROWID ASC LIMIT 1";
 
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(queryString, null);
-        if (cursor.moveToFirst()){
-            do {
-                String Track = cursor.getString(0);
-                String Order = cursor.getString(1);
-                String Channel = cursor.getString(2);
-                String Mat = cursor.getString(3);
-                String Des = cursor.getString(4);
-                String Qty = cursor.getString(5);
-                String Unit = cursor.getString(6);
-                String Scan = cursor.getString(7);
-                String Status = cursor.getString(8);
+        Cursor cursor = db.rawQuery(selectQuery, new String[]{Input_Track, Input_Order, Input_Channel, Input_Mat});
+        if (cursor.moveToFirst()) {
+            int rowId = cursor.getInt(0);
 
-                PickingModel NewPicking = new PickingModel(Track,Order,Channel,Mat,Des,Qty,Unit,Scan,Status);
-                returnList.add(NewPicking);
-
-            }while (cursor.moveToNext());
-
-        }
-        else {
-
+            ContentValues values = new ContentValues();
+            values.put("scan", Input_Scan);
+            values.put("status", Input_Status);
+            db.update(PICKING_TABLE, values, "ROWID = ?", new String[]{String.valueOf(rowId)});
         }
         cursor.close();
+
+        // Return updated list
+        List<PickingModel> returnList = new ArrayList<>();
+        Cursor newCursor = db.rawQuery("SELECT * FROM " + PICKING_TABLE +
+                " WHERE " + COLUMN_TRACK + " = ?" +
+                " AND " + COLUMN_ORDER + " = ?" +
+                " AND " + COLUMN_CHANNEL + " = ?", new String[]{Input_Track, Input_Order, Input_Channel});
+
+        if (newCursor.moveToFirst()) {
+            do {
+                String Track = newCursor.getString(0);
+                String Order = newCursor.getString(1);
+                String Channel = newCursor.getString(2);
+                String Mat = newCursor.getString(3);
+                String Des = newCursor.getString(4);
+                String Qty = newCursor.getString(5);
+                String Unit = newCursor.getString(6);
+                String Scan = newCursor.getString(7);
+                String Status = newCursor.getString(8);
+
+                returnList.add(new PickingModel(Track, Order, Channel, Mat, Des, Qty, Unit, Scan, Status));
+            } while (newCursor.moveToNext());
+        }
+
+        newCursor.close();
         db.close();
-        return  returnList;
+        return returnList;
     }
+
+    public int getTotalExpectedQty(String track, String order, String channel, String mat) {
+        int total = 0;
+        for (PickingModel item : getEveryTrack()) {
+            if (item.getTrack().equals(track) &&
+                    item.getOrder().equals(order) &&
+                    item.getChannel().equals(channel) &&
+                    item.getMat().equals(mat)) {
+                total += Integer.parseInt(item.getQty());
+            }
+        }
+        return total;
+    }
+
+    public int getTotalScannedQty(String track, String order, String channel, String mat) {
+        int total = 0;
+        for (PickingModel item : getEveryTrack()) {
+            if (item.getTrack().equals(track) &&
+                    item.getOrder().equals(order) &&
+                    item.getChannel().equals(channel) &&
+                    item.getMat().equals(mat)) {
+                total += Integer.parseInt(item.getScan());
+            }
+        }
+        return total;
+    }
+
+    public void updateScanQtyByRowId(int rowId, String newScan, String status) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("scan", newScan);
+        values.put("status", status);
+        db.update("picking_table", values, "ROWID = ?", new String[]{String.valueOf(rowId)});
+    }
+
+    public void markAllRowsOfMatDone(String track, String order, String channel, String mat) {
+        for (PickingModel item : getEveryTrack()) {
+            if (item.getTrack().equals(track) &&
+                    item.getOrder().equals(order) &&
+                    item.getChannel().equals(channel) &&
+                    item.getMat().equals(mat)) {
+                updateScanQtyByRowId(item.getRowId(), item.getQty(), "2");
+            }
+        }
+    }
+
+
 
 }

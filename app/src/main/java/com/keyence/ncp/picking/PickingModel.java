@@ -10,6 +10,7 @@ public class PickingModel {
     private String unit;
     private String scan;
     private String status;
+    private int rowId;
 
 
 
@@ -100,5 +101,9 @@ public class PickingModel {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public int getRowId() {
+        return rowId;
     }
 }

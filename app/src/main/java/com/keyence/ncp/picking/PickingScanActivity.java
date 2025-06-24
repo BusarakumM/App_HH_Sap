@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -214,36 +215,43 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
             }
             else if(v.equals(_Qty) && _Qty.length() > 0) {
                 String new_scan = String.valueOf(Integer.parseInt(PickingModelList.get(0).getScan()) + Integer.parseInt(_Qty.getText().toString()));
-                if (Integer.parseInt(new_scan) > Integer.parseInt(PickingModelList.get(0).getQty())){
+                if (Integer.parseInt(new_scan) > Integer.parseInt(PickingModelList.get(0).getQty())) {
                     try {
                         notifyNG();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
-                    final Toast toast =   Toast.makeText(PickingScanActivity.this, "Over Qty", Toast.LENGTH_SHORT);
-                    toast.show();
+                    Toast.makeText(PickingScanActivity.this, "Over Qty", Toast.LENGTH_SHORT).show();
                     _Qty.selectAll();
-                }else {
+                } else {
                     TagToLogFile(PickingModelList.get(0).getUnit());
-                    if (new_scan.equals(PickingModelList.get(0).getQty())){
-                        PickingModelList = pickingDB.updateScanQty(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString(),new_scan,"2");
-                    }else {
-                        PickingModelList = pickingDB.updateScanQty(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString(),new_scan,"1");
+
+                    if (new_scan.equals(PickingModelList.get(0).getQty())) {
+                        PickingModelList = pickingDB.updateScanQty(_Track_data, _Order_data, _Chanel_data, _Mat.getText().toString(), new_scan, "2");
+                    } else {
+                        PickingModelList = pickingDB.updateScanQty(_Track_data, _Order_data, _Chanel_data, _Mat.getText().toString(), new_scan, "1");
                     }
+
                     PickingModelList = pickingDB.getEveryTrack();
                     int ALL_MASTER = PickingModelList.size();
                     ShowItemList(PickingModelList);
-                    SetPositionItemList(PickingModelList,_Mat.getText().toString());
+                    SetPositionItemList(PickingModelList, _Mat.getText().toString());
 
                     try {
                         notifyOK();
-                    }
-                    catch (InterruptedException e) {
+                    } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
-                    PickingModelList = pickingDB.getAllStatusDone();
-                    int Current_Done = PickingModelList.size();
-                    if(ALL_MASTER == Current_Done){
+
+                    // Check finished
+                    int Current_Done = 0;
+                    for (PickingModel item : PickingModelList) {
+                        if ("2".equals(item.getStatus())) {
+                            Current_Done++;
+                        }
+                    }
+
+                    if (ALL_MASTER == Current_Done) {
                         new AlertDialog.Builder(this)
                                 .setMessage("Finished This Track")
                                 .setPositiveButton("OK", (dialog, which) -> {
@@ -252,19 +260,16 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                                     finish();
                                 }).show();
                     }
+
                     _Mat.setText("");
                     _Batch.setText("");
                     _Qty.setText("");
                     _Mat.requestFocus();
                 }
-
             }
             return true;
-
         }
-
         else return false;
-
     }
     private static String getTimeStamp(){
         final Date date = new Date(System.currentTimeMillis());
