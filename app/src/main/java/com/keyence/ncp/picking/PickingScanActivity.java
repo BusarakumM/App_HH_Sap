@@ -56,19 +56,18 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
     ListView lv_itemList ;
     PickingDB pickingDB; // local database handler.
     List<PickingModel> PickingModelList = new ArrayList<>(); // holds the current items being scanned.
+
     @Override
-    // This method is called when the activity starts.
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // This tells Android to use activity_picking_scan.xml as the layout for this screen.
         setContentView(R.layout.activity_picking_scan);
-        // it receives data from the previous screen via Intent
+
         Intent intent = getIntent();
         _user_data = intent.getStringExtra("USER");
         _Track_data = intent.getStringExtra("TRACK");
         _Order_data = intent.getStringExtra("ORDER_DATA");
         _Chanel_data = intent.getStringExtra("CHANEL");
-        // finds each UI element (like TextViews, EditTexts, ListView) in the layout file activity_picking_scan.xml.
+
         _lblUser = findViewById(R.id.lblUser); // find element
         _lblUser.setText(_user_data); // receive to display
         _lblOrder = findViewById(R.id.lblOrder2); // find element
@@ -90,16 +89,15 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
         pickingDB = new PickingDB(this);
         PickingModelList = pickingDB.getEveryTrack();
         ShowItemList(PickingModelList); // then shows them in the ListView.
-        // creates a log file with a name based on the device name and date
-        LOG_FILE = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME) + "_" + getDateName() + "_P.csv";
-        IniLogFile(); // This file stores the scanned results.
 
-        // This lets the activity respond when the user scans or presses Enter in the input fields.
+        LOG_FILE = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME) + "_" + getDateName() + "_P.csv";
+        IniLogFile();
+
         _Mat.setOnKeyListener(this);
         _Batch.setOnKeyListener(this);
         _Qty.setOnKeyListener(this);
 
-        _Mat.requestFocus(); // move focus on _Mat field
+        _Mat.requestFocus();
 
     }
     @Override
@@ -110,16 +108,11 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
         finish();
     }
 
-    // show list with custom background color
     private void ShowItemList(List<PickingModel> everyItem) {
-        // This sets a custom ArrayAdapter to the ListView. It uses the built-in layout simple_list_item_1.
         lv_itemList.setAdapter(new ArrayAdapter<PickingModel>(this, android.R.layout.simple_list_item_1, everyItem) {
             @Override
-            // Overrides getView to customize how each row looks based on item status.
             public View getView(int position, View convertView, ViewGroup parent) {
-                // Gets the default view (a TextView in this case).
                 View row = super.getView(position, convertView, parent);
-                // Changes the background of each row based on the status field:
                 if(getItem(position).getStatus().equals("2"))
                 {
                     // "2" = completed (green or other color),
@@ -132,52 +125,32 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                 {
                     row.setBackgroundResource(R.drawable.custom_lv); // default color
                 }
-                return row; // Returns the customized row for each list item.
+                return row;
             }
         });
 
     }
 
-    // Scroll list to the item with matching Mat
-    // Scrolls the ListView to the item whose material code (Mat) matches the one scanned.
     private void SetPositionItemList(List<PickingModel> everyItem,String Mat) {
-        // Used to track the current index.
         int latest_item = 0;
-        // Loops through the list.
         for (PickingModel pickingModel : everyItem) {
-            // Gets the material code of the current item.
-            String chk_item = pickingModel.getMat();
-            // If it matches the scanned material, scroll the list to that item and return.
-            if (chk_item.equals(Mat)){
+            if (pickingModel.getMat().equals(Mat)) {
                 lv_itemList.setSelection(latest_item);
                 return;
             }
-            // If not matched yet, increase the index and continue.
-            latest_item = latest_item+1;
+            latest_item++;
         }
     }
-    // This is an overridden method from the View.OnKeyListener interface.
-    // It listens for key events on a view (like pressing ENTER on a field).
-    // v is the view where the event happened.
-    // keyCode is the code of the key that was pressed.
-    // event is the actual key event.
+
     @Override
     public boolean onKey(View v, int keyCode, KeyEvent event) {
-
-        if(event.getKeyCode() == KeyEvent.KEYCODE_ENTER) { // This checks if the ENTER key was pressed.
-
-            if(event.getAction() == KeyEvent.ACTION_DOWN) return true; // Ignores the "key down" event and waits for "key up" (the release).
-            // Confirms that the event came from _Mat (material input) and it has text.
+        if(event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
+            if(event.getAction() == KeyEvent.ACTION_DOWN) return true;
             if(v.equals(_Mat) && _Mat.length() > 0) {
-                // Splits input text into parts (e.g., #M123#B456 becomes ["", "M123", "B456"]).
                 String[] Mat_Split = _Mat.getText().toString().split("#");
-                // If it has 4 parts or more
                 if (Mat_Split.length > 3){
-                    // Fetches matching material from the DB using data from the scanned input.
-                    PickingModelList = pickingDB.getPickingModelWithTrackOrderChannelMat(_Track_data,_Order_data,_Chanel_data,Mat_Split[1].substring(1));
-                    // If find the material
-                    if (PickingModelList.size() != 0){
-                        // Compares total quantity to scanned quantity. If equal, it's completed.
+                    PickingModelList = pickingDB.getFirstNotDonePickingModel(_Track_data,_Order_data,_Chanel_data,Mat_Split[1].substring(1));
+                    if (PickingModelList.size() != 0) {
                         if (PickingModelList.get(0).getQty().equals(PickingModelList.get(0).getScan())){
                             // Notify NG and show toast
                             try {
@@ -189,7 +162,6 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                             toast.show();
                             _Mat.selectAll();
                         }else {
-                            // Sets values and moves focus to quantity field.
                             _Mat.setText(Mat_Split[1].substring(1));
                             _Batch.setText(Mat_Split[2].substring(1));
                             _lblDes.setText(PickingModelList.get(0).getDes());
@@ -208,7 +180,7 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                         _Mat.selectAll();
                     }
                 }else { // If scan does not use # split
-                    PickingModelList = pickingDB.getPickingModelWithTrackOrderChannelMat(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString());
+                    PickingModelList = pickingDB.getFirstNotDonePickingModel(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString());
                     if (PickingModelList.size() != 0){
                         if (PickingModelList.get(0).getQty().equals(PickingModelList.get(0).getScan())){
                             try {
@@ -237,16 +209,11 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                 }
 
             }
-            // If focus is on _Batch and it's not empty
             else if(v.equals(_Batch) && _Batch.length() > 0) {
-                _Qty.requestFocus(); // Move focus to quantity field.
+                _Qty.requestFocus();
             }
-            // If focus is on _Qty and it's not empty
             else if(v.equals(_Qty) && _Qty.length() > 0) {
-                // Calculate new scan value
-                String new_scan = PickingModelList.get(0).getScan();
-                new_scan = String.valueOf(Integer.parseInt(new_scan) + Integer.parseInt(_Qty.getText().toString()));
-                // Check if over scanned
+                String new_scan = String.valueOf(Integer.parseInt(PickingModelList.get(0).getScan()) + Integer.parseInt(_Qty.getText().toString()));
                 if (Integer.parseInt(new_scan) > Integer.parseInt(PickingModelList.get(0).getQty())){
                     try {
                         notifyNG();
@@ -256,48 +223,35 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                     final Toast toast =   Toast.makeText(PickingScanActivity.this, "Over Qty", Toast.LENGTH_SHORT);
                     toast.show();
                     _Qty.selectAll();
-                }else { // Else, log the scan and update database
+                }else {
                     TagToLogFile(PickingModelList.get(0).getUnit());
-                    // Save to a log file.
                     if (new_scan.equals(PickingModelList.get(0).getQty())){
                         PickingModelList = pickingDB.updateScanQty(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString(),new_scan,"2");
                     }else {
                         PickingModelList = pickingDB.updateScanQty(_Track_data,_Order_data,_Chanel_data,_Mat.getText().toString(),new_scan,"1");
                     }
-                    // Refresh the item list
                     PickingModelList = pickingDB.getEveryTrack();
                     int ALL_MASTER = PickingModelList.size();
                     ShowItemList(PickingModelList);
                     SetPositionItemList(PickingModelList,_Mat.getText().toString());
 
                     try {
-                        notifyOK(); // Notify OK (green lights, buzzer, vibration)
+                        notifyOK();
                     }
                     catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
-                    // Check if all items are done
                     PickingModelList = pickingDB.getAllStatusDone();
                     int Current_Done = PickingModelList.size();
                     if(ALL_MASTER == Current_Done){
-                        DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                switch (which){
-                                    case DialogInterface.BUTTON_POSITIVE:
-                                        Intent intent = new Intent();
-                                        setResult(RESULT_OK,intent);
-                                        finish();
-                                        break;
-
-                                }
-                            }
-                        };
-                        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                        builder.setMessage("Finished This Track").setPositiveButton("OK", dialogClickListener).show();
+                        new AlertDialog.Builder(this)
+                                .setMessage("Finished This Track")
+                                .setPositiveButton("OK", (dialog, which) -> {
+                                    Intent intent = new Intent();
+                                    setResult(RESULT_OK, intent);
+                                    finish();
+                                }).show();
                     }
-
-                    // Clear fields and go back to _Mat
                     _Mat.setText("");
                     _Batch.setText("");
                     _Qty.setText("");
@@ -305,11 +259,11 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
                 }
 
             }
-            return true; // End of ENTER key handling
+            return true;
 
         }
 
-        else return false; // If another key (not ENTER)
+        else return false;
 
     }
     private static String getTimeStamp(){
@@ -321,10 +275,7 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
         return new SimpleDateFormat("yyyyMMdd", Locale.US).format(date);
     }
 
-    // Create Log Entry
-    // This method collects data from the screen and creates a CSV-style log line
     private void TagToLogFile(String _Unit_Data) {
-        // Builds the log entry string.
         StringBuilder data = new StringBuilder();
         data.append(getTimeStamp()); // // Timestamp
         data.append(",").append(Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME)); // Device name
@@ -338,20 +289,17 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
         data.append(",").append(_Qty.getText().toString()); // Quantity
         data.append(",").append(_Unit_Data); // Unit (KG, G, etc.)
         writeToLogFile(data + "\n"); // Calls writeToLogFile() to actually save this string into the log file.
-
     }
 
-    // Save to File
     private void writeToLogFile(String data) {
         File file = new File(getExternalFilesDir(null),LOG_FILE);
         try {
-            // Opens the file in append mode.
             BufferedWriter bufferedWriter = new BufferedWriter(
                     new OutputStreamWriter(
-                            new FileOutputStream(file,true), // `true` appends to the file
+                            new FileOutputStream(file,true),
                             StandardCharsets.UTF_8)
             );
-            bufferedWriter.write(data); // Writes the data.
+            bufferedWriter.write(data);
             bufferedWriter.flush();
             bufferedWriter.close();
         }
@@ -360,14 +308,11 @@ public class PickingScanActivity  extends AppCompatActivity implements View.OnKe
         }
     }
 
-    // Create Log File with Header
     private void IniLogFile() {
 
         File file = new File(getExternalFilesDir(null),LOG_FILE);
-        // Checks if the log file already exists, If not, it creates one and writes the CSV header
         if (!file.exists()){
             try {
-                // Writes column names as the first row (for Excel-friendly logs).
                 BufferedWriter bufferedWriter = new BufferedWriter(
                         new OutputStreamWriter(
                                 new FileOutputStream(file,true),

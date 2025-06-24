@@ -63,6 +63,10 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
 
     private List<MasterWeightModel> weightList = new ArrayList<>();
     private boolean overrideConfirmed = false; // default false
+    private boolean logAlreadySaved = false;
+    private boolean isOverrideUsedInTrack = false;
+
+
 
 
 
@@ -173,6 +177,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         _Weight_KG.setOnKeyListener(this);
 
         _Box_Code.requestFocus();
+        logAlreadySaved = false;
 
     }
 
@@ -200,29 +205,24 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             } else if (v.equals(_Box_Code) && _Box_Code.length() > 0) {
                 String inputBoxCode = _Box_Code.getText().toString().trim().toUpperCase();
 
-                if (ChkBoxDup(_Box_No.getText().toString(), inputBoxCode)) {
-                    Toast.makeText(WeightScanActivity.this, "Already scanned this box code", Toast.LENGTH_SHORT).show();
-                    _Box_Code.selectAll();
+                List<MasterWeightModel> searchResult = masterWeightDB.getMasterModelWithBoxCode(inputBoxCode);
+                if (!searchResult.isEmpty()) {
+                    MasterWeightModel foundModel = searchResult.get(0);
+                    _lblDes.setText(foundModel.getDes());
+                    currentBoxWeight = foundModel.getExpectedWeight();
+                    _Weight_G.requestFocus();
                 } else {
-                    List<MasterWeightModel> searchResult = masterWeightDB.getMasterModelWithBoxCode(inputBoxCode);
-                    if (!searchResult.isEmpty()) {
-                        MasterWeightModel foundModel = searchResult.get(0);
-                        _lblDes.setText(foundModel.getDes());
-                        currentBoxWeight = foundModel.getExpectedWeight();
-                        _Weight_G.requestFocus();
-                    } else {
-                        try {
-                            notifyNG();
-                        } catch (InterruptedException e) {
-                            throw new RuntimeException(e);
-                        }
-                        Toast.makeText(WeightScanActivity.this, "Cannot find this box code", Toast.LENGTH_SHORT).show();
-
-                        _Box_Code.setText("");
-                        _lblDes.setText("");
-                        _Box_Code.requestFocus();
-                        return true;
+                    try {
+                        notifyNG();
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
                     }
+                    Toast.makeText(WeightScanActivity.this, "Cannot find this box code", Toast.LENGTH_SHORT).show();
+
+                    _Box_Code.setText("");
+                    _lblDes.setText("");
+                    _Box_Code.requestFocus();
+                    return true;
                 }
 
             } else if ((v.equals(_Weight_G) && _Weight_G.getText().toString().length() > 0) ||
@@ -242,19 +242,6 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                     if (v.equals(_Weight_G)) _Weight_G.requestFocus();
                     else _Weight_KG.requestFocus();
                     return true;
-                }
-
-                for (int i = 0; i < masterWeightModelList.size(); i++) {
-                    if (i != editingBoxIndex) {
-                        MasterWeightModel model = masterWeightModelList.get(i);
-                        String existingBoxCode = model.getBox_code().trim().toUpperCase();
-                        if ("2".equals(model.getStatus()) && boxCodeText.equals(existingBoxCode)) {
-                            Toast.makeText(WeightScanActivity.this, "Box code already scanned in another entry", Toast.LENGTH_SHORT).show();
-                            _Box_Code.requestFocus();
-                            _Box_Code.selectAll();
-                            return true;
-                        }
-                    }
                 }
 
                 int currentBoxIndex = Integer.parseInt(_Box_No.getText().toString()) - 1;
@@ -417,6 +404,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             String enteredPassword = input.getText().toString().trim();
             if (validateSupervisorPassword(enteredPassword)) {
                 overrideConfirmed = true;
+                isOverrideUsedInTrack = true;
                 appendTrackToLogFile();
                 showTrackCompletedDialog(); // Password correct
             } else {
@@ -539,8 +527,11 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
     }
 
     private void appendTrackToLogFile() {
+        if (logAlreadySaved) return;
         File file = new File(getExternalFilesDir(null), LOG_FILE);
         boolean fileExists = file.exists();
+
+        String overrideNote = isOverrideUsedInTrack ? "Override" : "";
 
         try (BufferedWriter bufferedWriter = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(file, true), StandardCharsets.UTF_8))) { // true = append
@@ -550,8 +541,21 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                 bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,weightG,WeightKG,Remark\n");
             }
 
+            MasterWeightModel lastCompletedModel = null;
+
+            // Find the last completed model (status == "2")
             for (MasterWeightModel model : masterWeightModelList) {
                 if ("2".equals(model.getStatus())) {
+                    lastCompletedModel = model;
+                }
+            }
+
+            // Write each completed box
+            for (MasterWeightModel model : masterWeightModelList) {
+                if ("2".equals(model.getStatus())) {
+                    boolean isLast = model == lastCompletedModel;
+                    String remark = (overrideConfirmed && isLast) ? "Override" : "";
+
                     String line = String.format(Locale.US, "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",
                             getTimeStamp(),
                             Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME),
@@ -562,7 +566,8 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
                             model.getDes(),
                             "G".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "",
                             "KG".equals(model.getBoxWeightUnit()) ? model.getBoxWeight() : "",
-                            overrideConfirmed ? "Override" : "");
+                            overrideNote);
+
                     bufferedWriter.write(line);
                 }
             }
@@ -571,6 +576,8 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
             e.printStackTrace();
         }
         overrideConfirmed = false;
+        isOverrideUsedInTrack = false;
+        logAlreadySaved = true;
     }
 
     private void IniLogFile() {
@@ -579,7 +586,7 @@ public class WeightScanActivity extends AppCompatActivity implements View.OnKeyL
         if (!file.exists()) {
             try (BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(
                     new FileOutputStream(file, true), StandardCharsets.UTF_8))) {
-                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightG,WeighKG" + "\n");
+                bufferedWriter.write("Date,Time,HHName,Operator ID,Track ID,Box No,Box Code,Box Description,WeightG,WeighKG,Remark" + "\n");
                 bufferedWriter.flush();
             } catch (Exception e) {
                 e.printStackTrace();

@@ -186,7 +186,13 @@ public class WeightActivity extends AppCompatActivity implements View.OnKeyListe
                 }
 
                 if (!valid) {
-                    Toast.makeText(this, "Missing min/max weight for:\n" + errorMaterials, Toast.LENGTH_LONG).show();
+                    Toast.makeText(
+                            this,
+                            "Missing min/max weight for material(s):\n\n" +
+                                    errorMaterials +
+                                    "\n\n📂 Please re-check 'picking_master.csv'",
+                            Toast.LENGTH_LONG
+                    ).show();
                     return true;
                 }
 

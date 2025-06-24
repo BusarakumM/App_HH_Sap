@@ -196,27 +196,41 @@ public class PickingActivity  extends AppCompatActivity implements View.OnKeyLis
         PickingModel pickingModel = null;
 //                            track;order;channel;mat;des;qty;unit;scan;
         // Iterates through split_inv starting at index 3 (presumably because the first 3 are metadata like track, order, and channel).
-        for (int i = 3;i<split_inv.length;i++ ){
+        for (int i = 3;i<split_inv.length;i++ ) {
             try {
+                if (split_inv[i].isEmpty()) continue;
 
-                String data1 = split_inv[i].split("#")[0]; // Material code
-                String data2 = split_inv[i].split("#")[1]; // Quantity
-                String data3 = split_inv[i].split("#")[2]; // Unit
-                // Retrieves master model data for the given material code
-                masterPickingModelList = masterPickingDB.getMasterModelWithMat(data1);
-                // if found in masterDB create PickingModel with description from master
-                if (masterPickingModelList.size() != 0){
-                    pickingModel = new PickingModel(_Track_data,_Order_data,_Chanel_data,data1,masterPickingModelList.get(0).getDes(), data2, data3,"0","0");
-                // if not, use "Don't have in master file" as the description
-                }else {
-                    pickingModel = new PickingModel(_Track_data,_Order_data,_Chanel_data,data1,"Don't have in master file", data2, data3,"0","0");
+                String[] parts = split_inv[i].split("#");
+                String matCode = parts[0]; // Material code
+                String qty = parts[1]; // Quantity
+                String unit = parts[2]; // Unit
+
+                masterPickingModelList = masterPickingDB.getMasterModelWithMat(matCode);
+                String description;
+                if (masterPickingModelList.size() != 0) {
+                    description = masterPickingModelList.get(0).getDes();
+                } else {
+                    description = "Don't have in master file";
                 }
-            // Catches any errors in parsing or DB operations and shoe a toast message
+
+                // Create picking model (no grouping)
+                pickingModel = new PickingModel(
+                        _Track_data,
+                        _Order_data,
+                        _Chanel_data,
+                        matCode,
+                        description,
+                        qty,
+                        unit,
+                        "0",  // scan default
+                        "0"   // status default
+                );
+
+                boolean success = pickingDB.addOne(pickingModel);
+
             } catch (Exception e) {
                 Toast.makeText(PickingActivity.this, "Error adding picking master", Toast.LENGTH_SHORT).show();
             }
-            // insert the newly creates pickingModel into database
-            boolean success = pickingDB.addOne(pickingModel);
         }
         // Points to a log file stored in the app's external file directory
         File logfile = new File(getExternalFilesDir(null) ,LOG_FILE);

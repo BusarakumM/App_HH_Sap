@@ -97,6 +97,40 @@ public class PickingDB extends SQLiteOpenHelper {
         }
 
     }
+    public List<PickingModel> getFirstNotDonePickingModel(String track, String order, String channel, String mat) {
+        List<PickingModel> returnList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT * FROM " + PICKING_TABLE +
+                " WHERE " + COLUMN_TRACK + " = ?" +
+                " AND " + COLUMN_ORDER + " = ?" +
+                " AND " + COLUMN_CHANNEL + " = ?" +
+                " AND " + COLUMN_MAT + " = ?" +
+                " AND CAST(" + COLUMN_SCAN + " AS INTEGER) < CAST(" + COLUMN_QTY + " AS INTEGER)" +
+                " LIMIT 1";
+
+        Cursor cursor = db.rawQuery(query, new String[]{track, order, channel, mat});
+        if (cursor.moveToFirst()) {
+            String Track = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRACK));
+            String Order = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ORDER));
+            String Channel = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CHANNEL));
+            String Mat = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_MAT));
+            String Des = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DES));
+            String Qty = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_QTY));
+            String Unit = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_UNIT));
+            String Scan = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SCAN));
+            String Status = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_STATUS));
+
+            PickingModel NewPicking = new PickingModel(Track, Order, Channel, Mat, Des, Qty, Unit, Scan, Status);
+            returnList.add(NewPicking);
+        }
+
+        cursor.close();
+        db.close();
+        return returnList;
+    }
+
+
     public List<PickingModel> getEveryTrack() {
         List<PickingModel> returnList = new ArrayList<>();
 
@@ -265,4 +299,5 @@ public class PickingDB extends SQLiteOpenHelper {
         db.close();
         return  returnList;
     }
+
 }
