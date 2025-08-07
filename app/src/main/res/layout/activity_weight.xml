@@ -40,41 +40,6 @@
         app:layout_constraintStart_toStartOf="@+id/tagTrack"
         app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
-    <EditText
-        android:id="@+id/tagTrack2"
-        android:layout_width="300dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="160dp"
-        android:background="@drawable/custom_input"
-        android:drawableStart="@drawable/custom_tag_icon"
-        android:ems="10"
-        android:hint="No. of Box"
-        android:inputType="number"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:singleLine="true"
-        android:text="1"
-        android:textColorHint="@drawable/hint_focused"
-        android:textSize="30sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.504"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblTrack" />
-
-    <TextView
-        android:id="@+id/lblTrack3"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="176dp"
-        android:background="@android:color/transparent"
-        android:text="Number of Boxes"
-        android:textAlignment="textStart"
-        android:textColor="@color/black"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/tagTrack"
-        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
-
     <TextView
         android:id="@+id/resultView"
         android:layout_width="234dp"

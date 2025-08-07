@@ -4,4 +4,9 @@
     <color name="white">#FFFFFFFF</color>
     <color name="colorHeader">#3949AB</color>
     <color name="colorCell">#FFFFFFFF</color>
+    <color name="blue">#FF2196F3</color>
+    <color name="scan_complete_color">#C8E6C9</color>  <!-- Light green -->
+    <color name="scan_partial_color">#FFF9C4</color>   <!-- Yellow -->
+    <color name="box_assigned_color">#BBDEFB</color>   <!-- Blue -->
+    <color name="done_color">#C8E6C9</color>           <!-- Green -->
 </resources>

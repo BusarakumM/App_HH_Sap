@@ -3,39 +3,48 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:padding="8sp"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:padding="8sp">
+
+    <TextView
+        android:id="@+id/tagProItem"
+        android:layout_width="62dp"
+        android:layout_height="0dp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/textViewBoxCode"
+        tools:ignore="MissingConstraints"
+        tools:text="12" />
 
     <TextView
         android:id="@+id/textViewBoxNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Box 1"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Box 1" />
 
     <TextView
         android:id="@+id/textViewBoxCode"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_width="150dp"
+        android:layout_height="0dp"
         android:layout_marginStart="16dp"
-        tools:text="123456"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/textViewBoxNumber"
-        tools:layout_editor_absoluteY="0dp"
-        tools:ignore="MissingConstraints" />
+        app:layout_constraintTop_toTopOf="@+id/textViewBoxNumber"
+        tools:ignore="MissingConstraints"
+        tools:text="123456" />
 
     <TextView
         android:id="@+id/textViewBoxDescription"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        tools:text="ลังบรรจุขนาด 24 ซอง"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textViewBoxNumber" />
+        app:layout_constraintTop_toBottomOf="@+id/textViewBoxNumber"
+        tools:text="ลังบรรจุขนาด 24 ซอง" />
 
     <TextView
         android:id="@+id/textViewWeightLabel"
@@ -53,9 +62,18 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
-        tools:text="123 KG"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/textViewWeightLabel"
-        app:layout_constraintTop_toBottomOf="@+id/textViewBoxDescription" />
+        app:layout_constraintTop_toBottomOf="@+id/textViewBoxDescription"
+        tools:text="123 KG" />
+
+    <TextView
+        android:id="@+id/lblItem"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:text="Item prd. :"
+        app:layout_constraintEnd_toStartOf="@+id/tagProItem"
+        app:layout_constraintTop_toTopOf="@+id/textViewBoxCode" />
 </androidx.constraintlayout.widget.ConstraintLayout>

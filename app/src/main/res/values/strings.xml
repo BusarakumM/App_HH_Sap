@@ -1,7 +1,12 @@
 <resources>
-    <string name="app_name">NCP</string>
+    <string name="app_name">SAP</string>
     <string name="mat">Material</string>
     <string name="des">Description</string>
     <string name="unit">Unit</string>
     <string name="number_of_box">Number of Box</string>
+
+    <string name="label_qty">Qty: %1$s</string>
+    <string name="label_item">Item %1$d:</string>
+    <string name="label_expected_qty">Expect: %1$s</string>
+    <string name="label_qty_unit"><![CDATA[<string name=\"label_qty_unit\">%1$s / %2$s %3$s</string> <!— scan / qty unit —>]]></string>
 </resources>

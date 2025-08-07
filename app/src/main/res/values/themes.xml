@@ -5,5 +5,5 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.NCP" parent="Base.Theme.NCP" />
+    <style name="Theme.SAP" parent="Base.Theme.NCP" />
 </resources>

@@ -6,17 +6,17 @@
     android:layout_height="match_parent">
 
     <TextView
-        android:id="@+id/lblTrack2"
-        android:layout_width="190dp"
+        android:id="@+id/lblDelivery2"
+        android:layout_width="50dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Track No"
+        android:text="Delivery"
         android:textAlignment="center"
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@+id/lblTrack1"
-        app:layout_constraintTop_toBottomOf="@+id/lblChannel1" />
+        app:layout_constraintStart_toEndOf="@+id/lblDelivery1"
+        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
         android:id="@+id/textView"
@@ -31,6 +31,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/lblUser"
         android:layout_width="290dp"
@@ -46,11 +47,11 @@
         app:layout_constraintTop_toBottomOf="@+id/textView" />
 
     <TextView
-        android:id="@+id/lblOrder1"
-        android:layout_width="100dp"
+        android:id="@+id/lblTO1"
+        android:layout_width="30dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Order        :"
+        android:text="TO:"
         android:textAlignment="textStart"
         android:textColor="@color/black"
         android:textSize="16sp"
@@ -59,76 +60,96 @@
         app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
-        android:id="@+id/lblOrder2"
-        android:layout_width="190dp"
+        android:id="@+id/lblTO2"
+        android:layout_width="70dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Order"
+        android:text="TO"
         android:textAlignment="center"
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@+id/lblChannel1"
-        app:layout_constraintStart_toEndOf="@+id/lblOrder1"
-        app:layout_constraintTop_toTopOf="@+id/lblOrder1" />
+        app:layout_constraintStart_toEndOf="@+id/lblTO1"
+        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
-        android:id="@+id/lblChannel1"
-        android:layout_width="100dp"
+        android:id="@+id/lblInvoice1"
+        android:layout_width="35dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Channel   :"
+        android:text="| Inv:"
         android:textAlignment="textStart"
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/lblOrder1"
-        app:layout_constraintTop_toBottomOf="@+id/lblOrder1" />
+        app:layout_constraintStart_toEndOf="@+id/lblTO2"
+        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
-        android:id="@+id/lblChannel2"
-        android:layout_width="190dp"
+        android:id="@+id/lblInvoice2"
+        android:layout_width="65dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Channel"
+        android:text="Invoice"
         android:textAlignment="center"
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@+id/lblChannel1"
-        app:layout_constraintTop_toTopOf="@+id/lblChannel1" />
+        app:layout_constraintStart_toEndOf="@+id/lblInvoice1"
+        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
-        android:id="@+id/lblTrack1"
-        android:layout_width="100dp"
+        android:id="@+id/lblDelivery1"
+        android:layout_width="40dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
-        android:text="Track No  :"
+        android:text="| Deli:"
         android:textAlignment="textStart"
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/lblChannel1"
-        app:layout_constraintTop_toBottomOf="@+id/lblChannel1" />
+        app:layout_constraintStart_toEndOf="@+id/lblInvoice2"
+        app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
-    <TextView
-        android:id="@+id/lblMat"
-        android:layout_width="100dp"
+    <EditText
+        android:id="@+id/tagBoxNoPick1"
+        android:layout_width="190dp"
         android:layout_height="24dp"
-        android:layout_marginTop="8dp"
-        android:background="@android:color/transparent"
-        android:text="Material"
-        android:textAlignment="textStart"
-        android:textColor="@color/black"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/custom_input"
+        android:drawableStart="@drawable/custom_tag_icon"
+        android:ems="10"
+        android:hint="Nox Number"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:singleLine="true"
+        android:textColorHint="@drawable/hint_focused"
         android:textSize="16sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/lblTrack1"
-        app:layout_constraintTop_toBottomOf="@+id/lblTrack1" />
+        app:layout_constraintStart_toEndOf="@+id/lblBoxNoPick1"
+        app:layout_constraintTop_toBottomOf="@+id/lblDelivery1" />
+
+    <EditText
+        android:id="@+id/tagBoxMatPick"
+        android:layout_width="190dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="5dp"
+        android:background="@drawable/custom_input"
+        android:drawableStart="@drawable/custom_tag_icon"
+        android:ems="10"
+        android:hint="Box Material"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:singleLine="true"
+        android:textColorHint="@drawable/hint_focused"
+        android:textSize="16sp"
+        app:layout_constraintStart_toEndOf="@+id/lblBoxMatPick"
+        app:layout_constraintTop_toBottomOf="@+id/tagBoxNoPick1" />
 
     <EditText
         android:id="@+id/tagMat"
         android:layout_width="190dp"
         android:layout_height="24dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/custom_input"
         android:drawableStart="@drawable/custom_tag_icon"
         android:ems="10"
@@ -139,25 +160,67 @@
         android:textColorHint="@drawable/hint_focused"
         android:textSize="16sp"
         app:layout_constraintStart_toEndOf="@+id/lblMat"
-        app:layout_constraintTop_toTopOf="@+id/lblMat" />
+        app:layout_constraintTop_toBottomOf="@+id/tagBoxMatPick" />
+
+    <TextView
+        android:id="@+id/lblBoxNoPick1"
+        android:layout_width="100dp"
+        android:layout_height="24dp"
+        android:background="@android:color/transparent"
+        android:text="Box No."
+        android:textAlignment="textStart"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/lblUser"
+        app:layout_constraintTop_toBottomOf="@+id/lblTO1" />
+
+    <TextView
+        android:id="@+id/lblBoxMatPick"
+        android:layout_width="100dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="5dp"
+        android:background="@android:color/transparent"
+        android:text="Box Mat"
+        android:textAlignment="textStart"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/lblBoxNoPick1"
+        app:layout_constraintTop_toBottomOf="@+id/lblBoxNoPick1" />
+
+    <TextView
+        android:id="@+id/lblMat"
+        android:layout_width="100dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="5dp"
+        android:background="@android:color/transparent"
+        android:text="Material"
+        android:textAlignment="textStart"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/lblBoxMatPick"
+        app:layout_constraintTop_toBottomOf="@+id/lblBoxMatPick" />
 
     <TextView
         android:id="@+id/lblDes"
         android:layout_width="290dp"
         android:layout_height="48dp"
+        android:layout_marginTop="5dp"
         android:background="#3949AB"
         android:text="ฮอทต้า ขิงผงรสเข้มข้น 9g x 50 ซอง"
         android:textAlignment="center"
         android:textColor="@color/white"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="@+id/lblMat"
-        app:layout_constraintTop_toBottomOf="@+id/lblMat" />
+        app:layout_constraintTop_toBottomOf="@+id/tagMat" />
 
     <TextView
         android:id="@+id/lblBatch"
         android:layout_width="100dp"
         android:layout_height="24dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="5dp"
         android:background="@android:color/transparent"
         android:text="Batch"
         android:textAlignment="textStart"
@@ -171,6 +234,7 @@
         android:id="@+id/tagBatch"
         android:layout_width="190dp"
         android:layout_height="24dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/custom_input"
         android:drawableStart="@drawable/custom_tag_icon"
         android:ems="10"
@@ -181,13 +245,13 @@
         android:textColorHint="@drawable/hint_focused"
         android:textSize="16sp"
         app:layout_constraintStart_toEndOf="@+id/lblBatch"
-        app:layout_constraintTop_toTopOf="@+id/lblBatch" />
+        app:layout_constraintTop_toBottomOf="@+id/lblDes" />
 
     <TextView
         android:id="@+id/lblQty"
         android:layout_width="100dp"
         android:layout_height="24dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="5dp"
         android:background="@android:color/transparent"
         android:text="Qty"
         android:textAlignment="textStart"
@@ -201,6 +265,7 @@
         android:id="@+id/tagQty"
         android:layout_width="190dp"
         android:layout_height="24dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/custom_input"
         android:drawableStart="@drawable/custom_tag_icon"
         android:ems="10"
@@ -211,16 +276,33 @@
         android:textColorHint="@drawable/hint_focused"
         android:textSize="16sp"
         app:layout_constraintStart_toEndOf="@+id/lblQty"
-        app:layout_constraintTop_toTopOf="@+id/lblQty" />
+        app:layout_constraintTop_toBottomOf="@+id/tagBatch" />
 
     <ListView
         android:id="@+id/lv_itemList"
-        android:layout_width="290dp"
-        android:layout_height="180dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/custom_lv"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:divider="@android:color/darker_gray"
+        android:dividerHeight="1dp"
+        android:scrollbars="vertical"
+        app:layout_constraintBottom_toTopOf="@+id/buttonFinishBox"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tagQty" />
+
+    <Button
+        android:id="@+id/buttonFinishBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ปิดกล่อง"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.keyence.ncp"
+    namespace = "com.keyence.sap"
     compileSdk = 33
 
     defaultConfig {
-        applicationId = "com.keyence.ncp"
+        applicationId = "com.keyence.sap"
         minSdk = 29
         targetSdk = 33
         versionCode = 1

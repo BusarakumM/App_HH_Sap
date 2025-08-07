@@ -79,10 +79,10 @@
         android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="@+id/tagDes"
-        app:layout_constraintTop_toBottomOf="@+id/tagMat" />
+        app:layout_constraintTop_toBottomOf="@+id/tagBoxNoPick1" />
 
     <TextView
-        android:id="@+id/lblMat"
+        android:id="@+id/lblBoxNoPick1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -92,11 +92,11 @@
         android:textColor="@color/black"
         android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/tagMat"
+        app:layout_constraintStart_toStartOf="@+id/tagBoxNoPick1"
         app:layout_constraintTop_toBottomOf="@+id/textView" />
 
     <EditText
-        android:id="@+id/tagMat"
+        android:id="@+id/tagBoxNoPick1"
         android:layout_width="300dp"
         android:layout_height="wrap_content"
         android:background="@drawable/custom_input"
@@ -110,7 +110,7 @@
         android:textSize="30sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblMat" />
+        app:layout_constraintTop_toBottomOf="@+id/lblBoxNoPick1" />
 
     <TextView
         android:id="@+id/textView"

@@ -96,7 +96,7 @@
         app:layout_constraintTop_toBottomOf="@+id/textView" />
 
     <TextView
-        android:id="@+id/lblTrack1"
+        android:id="@+id/lblDelivery1"
         android:layout_width="100dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
@@ -109,7 +109,7 @@
         app:layout_constraintTop_toBottomOf="@+id/lblUser" />
 
     <TextView
-        android:id="@+id/lblTrack2"
+        android:id="@+id/lblDelivery2"
         android:layout_width="190dp"
         android:layout_height="24dp"
         android:background="@android:color/transparent"
@@ -118,8 +118,8 @@
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@+id/lblTrack1"
-        app:layout_constraintTop_toTopOf="@+id/lblTrack1" />
+        app:layout_constraintStart_toEndOf="@+id/lblDelivery1"
+        app:layout_constraintTop_toTopOf="@+id/lblDelivery1" />
 
     <TextView
         android:id="@+id/lblBoxCode"
@@ -209,8 +209,8 @@
         android:textColor="@color/black"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/lblTrack1"
-        app:layout_constraintTop_toBottomOf="@+id/lblTrack1" />
+        app:layout_constraintStart_toStartOf="@+id/lblDelivery1"
+        app:layout_constraintTop_toBottomOf="@+id/lblDelivery1" />
 
     <EditText
         android:id="@+id/tagBoxNo"
@@ -236,9 +236,9 @@
         android:layout_marginTop="20dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:scrollbars="vertical"
         android:divider="@android:color/darker_gray"
         android:dividerHeight="1dp"
+        android:scrollbars="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

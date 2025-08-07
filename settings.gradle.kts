@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NCP"
+rootProject.name = "SAP"
 include(":app")
  
